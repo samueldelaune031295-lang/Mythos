@@ -4,6 +4,7 @@ import { G } from '../systems/gameState.js';
 import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
+import { createCharacter } from '../utils/sprites.js';
 
 export class OverworldScene extends Phaser.Scene{
   constructor(){super('Overworld')}
@@ -14,7 +15,7 @@ export class OverworldScene extends Phaser.Scene{
     this.add.rectangle(0,h*.55,w,h*.45,P.bgCard).setOrigin(0);
     for(let i=0;i<3;i++){const x=60+i*110;this.add.rectangle(x,h*.5,50,45,P.bgNight).setStrokeStyle(1,P.border);this.add.triangle(x,h*.5-25,0,25,25,0,50,25,P.border)}
     for(let i=0;i<4;i++){const x=40+i*130;this.add.circle(x,h*.35,12,P.forest);this.add.rectangle(x-2,h*.35+10,4,12,0x5a3a2a)}
-    const hero=this.add.rectangle(w/2,h*.7,12,16,P.goldBright);
+    const hero=createCharacter(this,'hero',w/2,h*.7,undefined,.6);
     this.tweens.add({targets:hero,y:hero.y-3,duration:700,yoyo:true,repeat:-1,ease:'Sine.inOut'});
     this.add.text(w/2,15,dungeon.name,{fontFamily:'Courier New',fontSize:'14px',color:P.textG,fontStyle:'bold'}).setOrigin(.5,0);
     this.add.text(w/2,32,dungeon.subtitle,{fontFamily:'Courier New',fontSize:'8px',color:P.textM,fontStyle:'italic'}).setOrigin(.5,0);
@@ -42,17 +43,17 @@ export class OverworldScene extends Phaser.Scene{
   spawnNPCs(dungeon){
     const npcs={
       'village-des-contes':[
-        {id:'veilleur',name:'Veilleur',x:100,y:200,color:P.forest,quest:null},
-        {id:'conteuse',name:'Conteuse',x:200,y:220,color:0x8a6a4a,quest:'S1'},
-        {id:'pantin',name:'Pantin',x:300,y:200,color:0x6a4a3a,quest:'S2'}
+        {id:'veilleur',name:'Veilleur',x:100,y:200,kind:'npc',color:P.forest,quest:null},
+        {id:'conteuse',name:'Conteuse',x:200,y:220,kind:'npc',color:0x8a6a4a,quest:'S1'},
+        {id:'pantin',name:'Pantin',x:300,y:200,kind:'puppet',quest:'S2'}
       ],
       'foret-des-murmures':[
-        {id:'sorciere',name:'Sorcière',x:150,y:210,color:P.witch,quest:'S6'},
-        {id:'fantome',name:'Fantôme',x:320,y:220,color:P.ghost,quest:'S7'}
+        {id:'sorciere',name:'Sorcière',x:150,y:210,kind:'witch',quest:'S6'},
+        {id:'fantome',name:'Fantôme',x:320,y:220,kind:'ghost',quest:'S7'}
       ]
     }[G.get('currentDungeon')]||[];
     npcs.forEach(n=>{
-      const s=this.add.rectangle(n.x,n.y,14,20,n.color).setStrokeStyle(1,P.gold).setInteractive();
+      const s=createCharacter(this,n.kind,n.x,n.y,n.color,.6).setInteractive(new Phaser.Geom.Rectangle(-10,-18,20,36),Phaser.Geom.Rectangle.Contains);
       this.add.text(n.x,n.y-18,n.name,{fontFamily:'Courier New',fontSize:'7px',color:P.textS}).setOrigin(.5);
       if(n.quest&&QSys.canStart(n.quest)){const m=this.add.text(n.x+10,n.y-14,'!',{fontFamily:'Courier New',fontSize:'10px',color:P.textG,fontStyle:'bold'}).setOrigin(.5);this.tweens.add({targets:m,y:m.y-2,duration:600,yoyo:true,repeat:-1})}
       s.on('pointerdown',()=>{

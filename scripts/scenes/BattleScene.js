@@ -4,6 +4,9 @@ import { G } from '../systems/gameState.js';
 import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
+import { createCharacter } from '../utils/sprites.js';
+
+const SPRITE_KIND={'WOLF':'wolf','GHOST':'ghost','WITCH':'witch','KNIGHT':'knight','BIRD':'bird','PUPPET':'puppet'};
 
 export class BattleScene extends Phaser.Scene{
   constructor(){super('Battle')}
@@ -21,11 +24,10 @@ export class BattleScene extends Phaser.Scene{
     this.turn='hero';this.busy=false;
     this.add.rectangle(0,0,w,h,isBoss?0x2a1a1a:P.bgNight).setOrigin(0);
     this.add.rectangle(0,h*.65,w,h*.35,isBoss?0x3a2a2a:P.bgCard).setOrigin(0);
-    const ecolor={'WOLF':P.wolf,'GHOST':P.ghost,'WITCH':P.witch,'KNIGHT':P.knight,'BIRD':0x3a3a4a,'PUPPET':0x6a4a3a}[this.enemyData.sprite]||P.wolf;
-    this.enemySpr=this.add.rectangle(w*.7,h*.4,40,40,ecolor).setStrokeStyle(2,P.gold);
-    this.add.text(w*.7,h*.4-35,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
-    this.heroSpr=this.add.rectangle(w*.25,h*.5,24,32,P.goldBright).setStrokeStyle(2,P.border);
-    this.add.text(w*.25,h*.5-30,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
+    this.enemySpr=createCharacter(this,SPRITE_KIND[this.enemyData.sprite]||'wolf',w*.7,h*.4);
+    this.add.text(w*.7,h*.4-44,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
+    this.heroSpr=createCharacter(this,'hero',w*.25,h*.5);
+    this.add.text(w*.25,h*.5-46,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
     this.add.rectangle(20,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
     this.heroBar=this.add.rectangle(20,20,100,8,P.hp).setOrigin(0);
     this.add.rectangle(w-120,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
