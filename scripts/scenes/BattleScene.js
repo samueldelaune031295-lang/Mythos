@@ -5,7 +5,7 @@ import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
-import { createSpeechBubble, createManhwaBar, spawnSpeedLines } from '../utils/webtoon.js';
+import { createSpeechBubble, createManhwaBar, spawnSpeedLines, spawnImpactText, spawnGoldenThread } from '../utils/webtoon.js';
 
 const SPRITE_KIND={'WOLF':'wolf','GHOST':'ghost','WITCH':'witch','KNIGHT':'knight','BIRD':'bird','PUPPET':'puppet'};
 
@@ -76,6 +76,7 @@ export class BattleScene extends Phaser.Scene{
     this.enemy.hp-=dmg;this.log(`Elian inflige ${dmg} dégâts !`);
     this.tweens.add({targets:this.enemySpr,x:this.enemySpr.x+8,duration:80,yoyo:true});
     this.punch();spawnSpeedLines(this);
+    spawnImpactText(this,this.enemySpr.x,this.enemySpr.y-30,Phaser.Utils.Array.GetRandom(['BAM','SLASH','CRACK']));
     this.updateBars();
     this.time.delayedCall(900,()=>this.check());
   }
@@ -87,6 +88,7 @@ export class BattleScene extends Phaser.Scene{
     this.log(`Fil Doré : ${dmg} dégâts ! (+5 corruption)`);
     this.tweens.add({targets:this.enemySpr,alpha:.3,duration:100,yoyo:true,repeat:2});
     this.punch();spawnSpeedLines(this,20);this.impactFrame();
+    spawnGoldenThread(this,this.heroSpr.x,this.heroSpr.y,this.enemySpr.x,this.enemySpr.y);
     this.updateBars();
     this.time.delayedCall(900,()=>this.check());
   }

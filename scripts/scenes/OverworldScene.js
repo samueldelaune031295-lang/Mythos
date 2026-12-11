@@ -5,7 +5,7 @@ import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
-import { createSpeechBubble } from '../utils/webtoon.js';
+import { createSpeechBubble, spawnEmbers } from '../utils/webtoon.js';
 
 export class OverworldScene extends Phaser.Scene{
   constructor(){super('Overworld')}
@@ -32,6 +32,7 @@ export class OverworldScene extends Phaser.Scene{
     const stats=G.get('playerStats');
     this.add.text(15,h-15,`PV ${G.get('currentHp')}/${stats.hp}  Or ${G.get('gold')}`,{fontFamily:'Courier New',fontSize:'9px',color:P.textS}).setOrigin(0,1);
     this.spawnNPCs(dungeon);
+    spawnEmbers(this);
   }
 
   makeBtn(x,y,label,cb){

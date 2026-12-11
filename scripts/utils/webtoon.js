@@ -1,5 +1,8 @@
+import Phaser from 'phaser';
+
 // Contour noir obligatoire du style Webtoon.
 export const OUTLINE = 0x000000;
+const GOLD = 0xffd700;
 
 // Ligne avec contour noir : un trait noir plus épais, puis le trait coloré par-dessus.
 export function drawThickLine(graphics, x1, y1, x2, y2, color, thickness = 2) {
@@ -92,4 +95,54 @@ export function spawnSpeedLines(scene, count = 12) {
   }
   scene.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
   return g;
+}
+
+
+// Onomatopée : gros texte à bordure noire épaisse qui tourne, apparaît, puis grossit en s'effaçant.
+export function spawnImpactText(scene, x, y, text) {
+  const t = scene.add.text(x, y, text, {
+    fontFamily: 'Courier New', fontSize: '28px', color: '#ffd700', fontStyle: 'bold',
+    stroke: '#000000', strokeThickness: 6
+  }).setOrigin(.5).setDepth(950).setRotation(Phaser.Math.FloatBetween(-.35, .35)).setScale(.3);
+  scene.tweens.add({ targets: t, scale: 1.2, duration: 150, ease: 'Back.Out' });
+  scene.tweens.add({ targets: t, alpha: 0, scale: 1.6, duration: 400, delay: 350, onComplete: () => t.destroy() });
+  return t;
+}
+
+// Fil Doré : éclair doré brisé entre deux points, avec des particules dorées.
+export function spawnGoldenThread(scene, x1, y1, x2, y2) {
+  const g = scene.add.graphics().setDepth(940);
+  const pts = [{ x: x1, y: y1 }];
+  const steps = 5;
+  for (let i = 1; i < steps; i++) {
+    const t = i / steps;
+    pts.push({ x: x1 + (x2 - x1) * t + Phaser.Math.Between(-12, 12), y: y1 + (y2 - y1) * t + Phaser.Math.Between(-12, 12) });
+  }
+  pts.push({ x: x2, y: y2 });
+  for (let i = 0; i < pts.length - 1; i++) {
+    g.lineStyle(5, 0x000000, 1); g.lineBetween(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+    g.lineStyle(2, GOLD, 1); g.lineBetween(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y);
+  }
+  scene.tweens.add({ targets: g, alpha: 0, duration: 400, onComplete: () => g.destroy() });
+  const emitter = scene.add.particles(x2, y2, 'dot', {
+    speed: { min: 40, max: 120 }, lifespan: 400, quantity: 2, tint: GOLD, scale: { start: 1, end: 0 }, emitting: false
+  }).setDepth(941);
+  emitter.explode(16);
+  scene.time.delayedCall(500, () => emitter.destroy());
+  return g;
+}
+
+// Braises et cendres qui tombent lentement (particules 2x2 px).
+export function spawnEmbers(scene) {
+  const { width: w, height: h } = scene.scale;
+  if (!scene.textures.exists('dot')) {
+    const gfx = scene.make.graphics({ x: 0, y: 0, add: false });
+    gfx.fillStyle(0xffffff, 1); gfx.fillRect(0, 0, 2, 2);
+    gfx.generateTexture('dot', 2, 2);
+    gfx.destroy();
+  }
+  return scene.add.particles(0, -10, 'dot', {
+    x: { min: 0, max: w }, lifespan: 6000, speedY: { min: 8, max: 20 }, speedX: { min: -4, max: 4 },
+    quantity: 1, frequency: 150, tint: [0xffd700, 0xff6a00, 0xb8b8c8], alpha: { start: 0.8, end: 0 }
+  }).setDepth(700);
 }
