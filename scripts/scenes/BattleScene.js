@@ -1,0 +1,113 @@
+import Phaser from 'phaser';
+import { P, ENEMIES, DUNGEONS } from '../data/constants.js';
+import { G } from '../systems/gameState.js';
+import { QSys } from '../systems/questSystem.js';
+import { Inv } from '../systems/inventorySystem.js';
+import { Audio } from '../systems/audioManager.js';
+
+export class BattleScene extends Phaser.Scene{
+  constructor(){super('Battle')}
+  init(d){this.dungeonId=d.dungeonId||'village-des-contes'}
+  create(){
+    const {width:w,height:h}=this.scale;
+    const dungeon=DUNGEONS[this.dungeonId];
+    const isBoss=!G.bossDefeated(dungeon.bossId);
+    const eid=isBoss?dungeon.bossId:Phaser.Utils.Array.GetRandom(dungeon.enemyPool);
+    this.isBoss=isBoss;
+    this.enemyData=ENEMIES[eid];
+    this.enemy={...this.enemyData,hp:this.enemyData.baseHealth,maxHp:this.enemyData.baseHealth};
+    const s=G.get('playerStats');
+    this.hero={hp:G.get('currentHp'),maxHp:s.hp,atk:s.atk,def:s.def};
+    this.turn='hero';this.busy=false;
+    this.add.rectangle(0,0,w,h,isBoss?0x2a1a1a:P.bgNight).setOrigin(0);
+    this.add.rectangle(0,h*.65,w,h*.35,isBoss?0x3a2a2a:P.bgCard).setOrigin(0);
+    const ecolor={'WOLF':P.wolf,'GHOST':P.ghost,'WITCH':P.witch,'KNIGHT':P.knight,'BIRD':0x3a3a4a,'PUPPET':0x6a4a3a}[this.enemyData.sprite]||P.wolf;
+    this.enemySpr=this.add.rectangle(w*.7,h*.4,40,40,ecolor).setStrokeStyle(2,P.gold);
+    this.add.text(w*.7,h*.4-35,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
+    this.heroSpr=this.add.rectangle(w*.25,h*.5,24,32,P.goldBright).setStrokeStyle(2,P.border);
+    this.add.text(w*.25,h*.5-30,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
+    this.add.rectangle(20,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
+    this.heroBar=this.add.rectangle(20,20,100,8,P.hp).setOrigin(0);
+    this.add.rectangle(w-120,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
+    this.enemyBar=this.add.rectangle(w-120,20,100,8,P.hpR).setOrigin(0);
+    this.logText=this.add.text(w/2,h*.78,`Un ${this.enemyData.name} apparaît !`,{fontFamily:'Courier New',fontSize:'10px',color:P.textP,wordWrap:{width:w-40},align:'center'}).setOrigin(.5);
+    this.buttons=[];
+    this.makeActionBtn(w*.15,h-25,'Attaquer',P.textG,()=>this.attack());
+    this.makeActionBtn(w*.38,h-25,'Fil',P.textG,()=>this.fil());
+    this.makeActionBtn(w*.62,h-25,'Soin',P.textS,()=>this.heal());
+    this.makeActionBtn(w*.85,h-25,'Fuir',P.textD,()=>this.flee());
+  }
+
+  makeActionBtn(x,y,label,color,cb){
+    const b=this.add.rectangle(x,y,80,28,P.bgCard).setStrokeStyle(1,P.gold).setInteractive();
+    this.add.text(x,y,label,{fontFamily:'Courier New',fontSize:'9px',color}).setOrigin(.5);
+    b.on('pointerdown',()=>{if(!this.busy&&this.turn==='hero')cb()});
+    this.buttons.push(b);
+  }
+
+  updateBars(){this.heroBar.width=Math.max(0,(this.hero.hp/this.hero.maxHp)*100);this.enemyBar.width=Math.max(0,(this.enemy.hp/this.enemy.maxHp)*100)}
+  log(m){this.logText.setText(m)}
+
+  attack(){
+    this.busy=true;Audio.sfx('hit');
+    const dmg=Math.max(1,this.hero.atk-this.enemyData.baseDefense+Phaser.Math.Between(-1,2));
+    this.enemy.hp-=dmg;this.log(`Elian inflige ${dmg} dégâts !`);
+    this.tweens.add({targets:this.enemySpr,x:this.enemySpr.x+8,duration:80,yoyo:true});
+    this.updateBars();
+    this.time.delayedCall(900,()=>this.check());
+  }
+
+  fil(){
+    this.busy=true;Audio.sfx('fil');
+    const dmg=Math.max(2,Math.floor(this.hero.atk*1.6)-this.enemyData.baseDefense);
+    this.enemy.hp-=dmg;G.set('corruption',(G.get('corruption')||0)+5);
+    this.log(`Fil Doré : ${dmg} dégâts ! (+5 corruption)`);
+    this.tweens.add({targets:this.enemySpr,alpha:.3,duration:100,yoyo:true,repeat:2});
+    this.updateBars();
+    this.time.delayedCall(900,()=>this.check());
+  }
+
+  heal(){
+    this.busy=true;
+    const r=Inv.use('potion-de-seve');
+    if(r.ok){this.hero.hp=G.get('currentHp');Audio.sfx('heal');this.log('Potion : '+r.msg)}
+    else this.log(r.msg);
+    this.updateBars();
+    this.time.delayedCall(900,()=>this.enemyTurn());
+  }
+
+  flee(){
+    this.busy=true;
+    if(Math.random()<.5){this.log('Tu fuis...');Audio.sfx('ui');this.time.delayedCall(800,()=>this.end(false))}
+    else{this.log('Fuite impossible !');this.time.delayedCall(800,()=>this.enemyTurn())}
+  }
+
+  check(){if(this.enemy.hp<=0){this.enemy.hp=0;this.updateBars();this.log(`${this.enemyData.name} est vaincu !`);this.time.delayedCall(1000,()=>this.end(true))}else this.enemyTurn()}
+
+  enemyTurn(){
+    this.turn='enemy';
+    const dmg=Math.max(1,this.enemyData.baseAttack-this.hero.def+Phaser.Math.Between(-1,1));
+    this.hero.hp-=dmg;this.log(`${this.enemyData.name} inflige ${dmg} dégâts !`);
+    this.tweens.add({targets:this.heroSpr,x:this.heroSpr.x-8,duration:80,yoyo:true});
+    this.updateBars();
+    this.time.delayedCall(900,()=>{
+      if(this.hero.hp<=0){this.hero.hp=0;Audio.sfx('defeat');this.time.delayedCall(900,()=>this.end(false,true))}
+      else{this.turn='hero';this.busy=false}
+    });
+  }
+
+  end(victory,died=false){
+    G.set('currentHp',Math.max(0,this.hero.hp));
+    if(died){this.scene.start('GameOver');return}
+    if(victory){
+      const gold=Phaser.Math.Between(this.enemyData.gold[0],this.enemyData.gold[1]);
+      G.addGold(gold);
+      this.enemyData.items?.forEach(i=>{if(Math.random()<i.c)G.addItem(i.id);QSys.onCollect(i.id)});
+      QSys.onKill(this.enemyData.name);
+      if(this.isBoss)G.markBoss(this.enemyData.name);
+      Audio.sfx('victory');
+      this.log(`Victoire ! +${gold} or`);
+      this.time.delayedCall(1200,()=>this.scene.start('Overworld'));
+    } else this.time.delayedCall(600,()=>this.scene.start('Overworld'));
+  }
+}

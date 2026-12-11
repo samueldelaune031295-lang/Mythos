@@ -1,0 +1,11 @@
+{
+  "name": "MYTHOS — Chapitre 1",
+  "short_name": "MYTHOS",
+  "description": "MYTHOS — Chapitre 1 : Le Village des Contes",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0a0a12",
+  "theme_color": "#c0a060"
+}

@@ -1,0 +1,20 @@
+import Phaser from 'phaser';
+import { TitleScene } from './scenes/TitleScene.js';
+import { SelectScene } from './scenes/SelectScene.js';
+import { OverworldScene } from './scenes/OverworldScene.js';
+import { BattleScene } from './scenes/BattleScene.js';
+import { GameOverScene } from './scenes/GameOverScene.js';
+
+const config={
+  type:Phaser.AUTO,width:480,height:270,parent:'game',
+  backgroundColor:'#0a0a12',pixelArt:true,antialias:false,roundPixels:true,
+  scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,max:{width:960,height:540}},
+  scene:[TitleScene,SelectScene,OverworldScene,BattleScene,GameOverScene]
+};
+
+new Phaser.Game(config);
+setTimeout(()=>document.getElementById('splash').classList.add('h'),800);
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js'));
+}
