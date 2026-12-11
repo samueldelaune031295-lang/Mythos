@@ -109,8 +109,18 @@ export function spawnImpactText(scene, x, y, text) {
   return t;
 }
 
+// Texture de particule 2x2 px, créée une seule fois pour toute la partie.
+function ensureDotTexture(scene) {
+  if (scene.textures.exists('dot')) return;
+  const gfx = scene.make.graphics({ x: 0, y: 0, add: false });
+  gfx.fillStyle(0xffffff, 1); gfx.fillRect(0, 0, 2, 2);
+  gfx.generateTexture('dot', 2, 2);
+  gfx.destroy();
+}
+
 // Fil Doré : éclair doré brisé entre deux points, avec des particules dorées.
 export function spawnGoldenThread(scene, x1, y1, x2, y2) {
+  ensureDotTexture(scene);
   const g = scene.add.graphics().setDepth(940);
   const pts = [{ x: x1, y: y1 }];
   const steps = 5;

@@ -6,14 +6,14 @@ import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
 import { createSpeechBubble, spawnEmbers } from '../utils/webtoon.js';
+import { drawOverworldBackdrop } from '../utils/backgrounds.js';
 
 export class OverworldScene extends Phaser.Scene{
   constructor(){super('Overworld')}
   create(){
     const {width:w,height:h}=this.scale;
     const dungeon=DUNGEONS[G.get('currentDungeon')];
-    this.add.rectangle(0,0,w,h,P.bgNight).setOrigin(0);
-    this.add.rectangle(0,h*.55,w,h*.45,P.bgCard).setOrigin(0);
+    drawOverworldBackdrop(this,w,h);
     for(let i=0;i<3;i++){const x=60+i*110;this.add.rectangle(x,h*.5,50,45,P.bgNight).setStrokeStyle(1,P.border);this.add.triangle(x,h*.5-25,0,25,25,0,50,25,P.border)}
     for(let i=0;i<4;i++){const x=40+i*130;this.add.circle(x,h*.35,12,P.forest);this.add.rectangle(x-2,h*.35+10,4,12,0x5a3a2a)}
     const hero=createCharacter(this,'hero',w/2,h*.7,undefined,.6);

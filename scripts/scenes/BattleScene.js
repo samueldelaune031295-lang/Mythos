@@ -6,6 +6,7 @@ import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
 import { createSpeechBubble, createManhwaBar, spawnSpeedLines, spawnImpactText, spawnGoldenThread } from '../utils/webtoon.js';
+import { drawArena } from '../utils/backgrounds.js';
 
 const SPRITE_KIND={'WOLF':'wolf','GHOST':'ghost','WITCH':'witch','KNIGHT':'knight','BIRD':'bird','PUPPET':'puppet'};
 
@@ -23,8 +24,7 @@ export class BattleScene extends Phaser.Scene{
     const s=G.get('playerStats');
     this.hero={hp:G.get('currentHp'),maxHp:s.hp,atk:s.atk,def:s.def};
     this.turn='hero';this.busy=false;
-    this.add.rectangle(0,0,w,h,isBoss?0x2a1a1a:P.bgNight).setOrigin(0);
-    this.add.rectangle(0,h*.65,w,h*.35,isBoss?0x3a2a2a:P.bgCard).setOrigin(0);
+    drawArena(this,w,h,isBoss);
     this.enemySpr=createCharacter(this,SPRITE_KIND[this.enemyData.sprite]||'wolf',w*.7,h*.4);
     this.add.text(w*.7,h*.4-44,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
     this.heroSpr=createCharacter(this,'hero',w*.25,h*.5);

@@ -1,4 +1,4 @@
-const CACHE_NAME='mythos-v8';
+const CACHE_NAME='mythos-v9';
 const ASSETS=[
   './',
   './index.html',
@@ -7,6 +7,7 @@ const ASSETS=[
   './scripts/data/constants.js',
   './scripts/utils/webtoon.js',
   './scripts/utils/sprites.js',
+  './scripts/utils/backgrounds.js',
   './scripts/systems/gameState.js',
   './scripts/systems/questSystem.js',
   './scripts/systems/inventorySystem.js',
