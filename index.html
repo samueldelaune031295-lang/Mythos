@@ -27,9 +27,6 @@ canvas{display:block;image-rendering:pixelated;max-width:100vw;max-height:100vh}
 <script type="module">
 import Phaser from 'phaser';
 
-// ═══════════════════════════════════════════════════════════
-// PALETTE
-// ═══════════════════════════════════════════════════════════
 const P = {
   bgDeep:0x0a0a12, bgNight:0x1a1a2e, bgCard:0x2a2a4e, bgHover:0x3a3a5e,
   border:0x5a5a8e, gold:0xc0a060, goldBright:0xe0c080,
@@ -38,9 +35,6 @@ const P = {
   forest:0x2a4a2a, wolf:0x5a4a4a, ghost:0x6a7a9a, witch:0x6a4a7a, knight:0x7a7a8a
 };
 
-// ═══════════════════════════════════════════════════════════
-// GAME STATE
-// ═══════════════════════════════════════════════════════════
 const SAVE_KEY='mythos_v1';
 const DEFAULTS={playerName:'Elian',selectedClass:null,baseStats:{hp:28,atk:7,def:3,spd:10,focus:12},playerStats:{hp:28,atk:7,def:3,spd:10,focus:12},currentHp:28,currentFocus:12,corruption:0,gold:0,inventory:[],equipped:{weapon:null,armor:null,accessory:null},defeatedBosses:[],currentDungeon:'village-des-contes',flags:{}};
 
@@ -60,9 +54,6 @@ const G={
 };
 G.load();
 
-// ═══════════════════════════════════════════════════════════
-// DATA : ENNEMIS
-// ═══════════════════════════════════════════════════════════
 const ENEMIES={
   'corbeau-de-mauvais-augure':{name:'Corbeau de Mauvais Augure',sprite:'BIRD',level:1,baseHealth:25,baseAttack:6,baseDefense:1,gold:[4,6],xp:[8,10],items:[{id:'plume-noire',c:.5}],description:'Un oiseau qui annonce les malheurs.'},
   'pantin-ensorcele':{name:'Pantin Ensorcelé',sprite:'PUPPET',level:2,baseHealth:38,baseAttack:8,baseDefense:3,gold:[7,9],xp:[16,18],items:[{id:'fil-de-marionnette',c:.4}],description:'Il danse pour un maître invisible.'},
@@ -72,17 +63,11 @@ const ENEMIES={
   'chevalier-sans-tete':{name:'Chevalier Sans Tête',sprite:'KNIGHT',level:3,baseHealth:60,baseAttack:12,baseDefense:6,gold:[15,18],xp:[30,35],items:[{id:'armure-ternie',c:.4}],description:'Il cherche sa tête, et ne la trouvera jamais.'}
 };
 
-// ═══════════════════════════════════════════════════════════
-// DATA : DONJONS
-// ═══════════════════════════════════════════════════════════
 const DUNGEONS={
   'village-des-contes':{name:'Village des Contes',subtitle:'Là où tout a commencé',enemyPool:['corbeau-de-mauvais-augure','pantin-ensorcele'],bossId:'loup-des-contes'},
   'foret-des-murmures':{name:'Forêt des Murmures',subtitle:'Les arbres écoutent',enemyPool:['loup-des-contes','sorciere-des-bois','fantome-pleureur'],bossId:'chevalier-sans-tete'}
 };
 
-// ═══════════════════════════════════════════════════════════
-// DATA : OBJETS
-// ═══════════════════════════════════════════════════════════
 const ITEMS={
   'potion-de-seve':{name:'Potion de Sève',category:'consumable',description:'Restaure 20 PV.',effect:{type:'heal',value:20},value:15},
   'elixir-de-recits':{name:'Élixir de Récits',category:'consumable',description:'Restaure 15 Focus.',effect:{type:'focus',value:15},value:40},
@@ -104,9 +89,6 @@ const ITEMS={
   'heaume-vide':{name:'Heaume Vide',category:'quest',description:'Respire tout seul.',value:0}
 };
 
-// ═══════════════════════════════════════════════════════════
-// DATA : QUÊTES
-// ═══════════════════════════════════════════════════════════
 const QUESTS={
   'P1':{id:'P1',name:'Le Réveil du Tisseur',type:'main',objectives:[{id:'o1',desc:'Parler au Veilleur',type:'talk',target:'veilleur',count:1},{id:'o2',desc:'Vaincre le Loup',type:'kill',target:'loup-des-contes',count:1}],rewards:{gold:50,items:[{id:'potion-de-seve',qty:3}]},prereq:null},
   'P2':{id:'P2',name:'Les Murmures de la Forêt',type:'main',objectives:[{id:'o1',desc:'Entrer dans la forêt',type:'visit',target:'foret-des-murmures',count:1},{id:'o2',desc:'Vaincre la Sorcière',type:'kill',target:'sorciere-des-bois',count:1}],rewards:{gold:100,items:[{id:'elixir-de-recits',qty:2}]},prereq:['P1']},
@@ -119,9 +101,6 @@ const QUESTS={
   'S7':{id:'S7',name:'Le Fantôme qui Attend',type:'side',objectives:[{id:'o1',desc:'Parler au Fantôme 3 fois',type:'talk',target:'fantome',count:3}],rewards:{gold:40,items:[{id:'voile-d-oubli',qty:1}]},prereq:['P2']}
 };
 
-// ═══════════════════════════════════════════════════════════
-// QUEST SYSTEM
-// ═══════════════════════════════════════════════════════════
 const QSys={
   active:new Map(), done:new Set(),
   restore(){const f=G.get('flags')||{};this.active.clear();this.done.clear();Object.keys(f).forEach(k=>{if(k.startsWith('qa_'))this.active.set(k.slice(3),f[k]);if(k.startsWith('qd_'))this.done.add(k.slice(3))})},
@@ -138,9 +117,6 @@ const QSys={
 };
 QSys.restore();
 
-// ═══════════════════════════════════════════════════════════
-// INVENTORY SYSTEM
-// ═══════════════════════════════════════════════════════════
 const Inv={
   recalc(){const s={...G.get('baseStats')};Object.values(G.get('equipped')).forEach(id=>{if(!id)return;const it=ITEMS[id];if(it&&it.statBonus)Object.keys(it.statBonus).forEach(k=>{if(s[k]!==undefined)s[k]+=it.statBonus[k]})});G.set('playerStats',s);return s},
   equip(id){const it=ITEMS[id];if(!it||it.category!=='equipment')return false;if(G.countItem(id)===0)return false;const prev=G.get('equipped')[it.slot];if(prev)G.addItem(prev,1);G.removeItem(id,1);const e=G.get('equipped');e[it.slot]=id;G.set('equipped',e);this.recalc();return true},
@@ -149,18 +125,12 @@ const Inv={
 };
 Inv.recalc();
 
-// ═══════════════════════════════════════════════════════════
-// AUDIO
-// ═══════════════════════════════════════════════════════════
 const Audio={
   ctx:null,init(){if(this.ctx)return;const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.ctx=new A();if(this.ctx.state==='suspended')this.ctx.resume()},
   note(f,d,t='square',v=.15){if(!this.ctx)return;const o=this.ctx.createOscillator(),g=this.ctx.createGain();o.type=t;o.frequency.value=f;g.gain.setValueAtTime(0,this.ctx.currentTime);g.gain.linearRampToValueAtTime(v,this.ctx.currentTime+.01);g.gain.exponentialRampToValueAtTime(.001,this.ctx.currentTime+d);o.connect(g);g.connect(this.ctx.destination);o.start();o.stop(this.ctx.currentTime+d+.05)},
   sfx(n){if(!this.ctx)return;if(n==='hit'){this.note(180,.08,'square',.1)}else if(n==='heal'){[523,659,784].forEach((f,i)=>setTimeout(()=>this.note(f,.15,'triangle',.12),i*80))}else if(n==='fil'){this.note(880,.05,'square',.1);setTimeout(()=>this.note(1320,.08,'square',.1),50)}else if(n==='victory'){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>this.note(f,.15,'square',.12),i*100))}else if(n==='defeat'){[440,349,262,196].forEach((f,i)=>setTimeout(()=>this.note(f,.25,'triangle',.12),i*150))}else if(n==='ui'){this.note(660,.04,'square',.06)}else if(n==='quest'){this.note(784,.08,'triangle',.1);setTimeout(()=>this.note(1047,.1,'triangle',.1),80)}}
 };
 
-// ═══════════════════════════════════════════════════════════
-// SCÈNE : TITRE
-// ═══════════════════════════════════════════════════════════
 class TitleScene extends Phaser.Scene{
   constructor(){super('Title')}
   create(){
@@ -178,9 +148,6 @@ class TitleScene extends Phaser.Scene{
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// SCÈNE : SÉLECTION DE CLASSE
-// ═══════════════════════════════════════════════════════════
 const CLASSES=[
   {id:'tisseur',name:'Tisseur',sub:'Celui qui voit les fils',desc:'Tu perçois les Récits. Chaque fil tiré laisse une trace.',stats:{hp:28,atk:7,def:3,spd:10,focus:12},sig:'Fil Doré'},
   {id:'veilleur',name:'Veilleur',sub:'Le gardien du Seuil',desc:'Tu protèges les zones sûres. Ton bouclier est un serment.',stats:{hp:40,atk:5,def:8,spd:6,focus:8},sig:'Serment de Pierre'},
@@ -220,9 +187,6 @@ class SelectScene extends Phaser.Scene{
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// SCÈNE : OVERWORLD
-// ═══════════════════════════════════════════════════════════
 class OverworldScene extends Phaser.Scene{
   constructor(){super('Overworld')}
   create(){
@@ -230,32 +194,23 @@ class OverworldScene extends Phaser.Scene{
     const dungeon=DUNGEONS[G.get('currentDungeon')];
     this.add.rectangle(0,0,w,h,P.bgNight).setOrigin(0);
     this.add.rectangle(0,h*.55,w,h*.45,P.bgCard).setOrigin(0);
-    // Maisons
     for(let i=0;i<3;i++){const x=60+i*110;this.add.rectangle(x,h*.5,50,45,P.bgNight).setStrokeStyle(1,P.border);this.add.triangle(x,h*.5-25,0,25,25,0,50,25,P.border)}
-    // Arbres
     for(let i=0;i<4;i++){const x=40+i*130;this.add.circle(x,h*.35,12,P.forest);this.add.rectangle(x-2,h*.35+10,4,12,0x5a3a2a)}
-    // Héros
     const hero=this.add.rectangle(w/2,h*.7,12,16,P.goldBright);
     this.tweens.add({targets:hero,y:hero.y-3,duration:700,yoyo:true,repeat:-1,ease:'Sine.inOut'});
-    // Titre
     this.add.text(w/2,15,dungeon.name,{fontFamily:'Courier New',fontSize:'14px',color:P.textG,fontStyle:'bold'}).setOrigin(.5,0);
     this.add.text(w/2,32,dungeon.subtitle,{fontFamily:'Courier New',fontSize:'8px',color:P.textM,fontStyle:'italic'}).setOrigin(.5,0);
-    // Zone suivante
     const bossOk=G.bossDefeated(dungeon.bossId);
     const nextDungeon=G.get('currentDungeon')==='village-des-contes'?'foret-des-murmures':'village-des-contes';
-    const next=DUNGEONS[nextDungeon];
     const zoneBtn=this.add.rectangle(w-50,h*.5,50,50,bossOk?P.forest:P.bgCard).setStrokeStyle(2,bossOk?P.gold:P.border).setInteractive();
     this.add.text(w-50,h*.5+35,bossOk?'Passage':'Verrouillé',{fontFamily:'Courier New',fontSize:'8px',color:bossOk?P.textG:P.textM}).setOrigin(.5);
     zoneBtn.on('pointerdown',()=>{Audio.sfx('ui');if(bossOk){G.set('currentDungeon',nextDungeon);QSys.onVisit(nextDungeon);this.scene.restart()}});
-    // Boutons UI (4 max)
     this.makeBtn(w*.5-60,h-60,'Explorer',()=>{Audio.sfx('ui');this.scene.start('Battle',{dungeonId:G.get('currentDungeon')})});
     this.makeBtn(w*.5+60,h-60,'🎒',()=>{Audio.sfx('ui');this.openInventory()});
     this.makeBtn(w-30,25,'📜',()=>{Audio.sfx('ui');this.openQuests()});
     this.makeBtn(w-70,25,'☰',()=>{Audio.sfx('ui');this.openMenu()});
-    // HP/Or
     const stats=G.get('playerStats');
     this.add.text(15,h-15,`PV ${G.get('currentHp')}/${stats.hp}  Or ${G.get('gold')}`,{fontFamily:'Courier New',fontSize:'9px',color:P.textS}).setOrigin(0,1);
-    // PNJ selon la zone
     this.spawnNPCs(dungeon);
   }
 
@@ -366,9 +321,6 @@ class OverworldScene extends Phaser.Scene{
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// SCÈNE : COMBAT
-// ═══════════════════════════════════════════════════════════
 class BattleScene extends Phaser.Scene{
   constructor(){super('Battle')}
   init(d){this.dungeonId=d.dungeonId||'village-des-contes'}
@@ -383,29 +335,18 @@ class BattleScene extends Phaser.Scene{
     const s=G.get('playerStats');
     this.hero={hp:G.get('currentHp'),maxHp:s.hp,atk:s.atk,def:s.def};
     this.turn='hero';this.busy=false;
-
     this.add.rectangle(0,0,w,h,isBoss?0x2a1a1a:P.bgNight).setOrigin(0);
     this.add.rectangle(0,h*.65,w,h*.35,isBoss?0x3a2a2a:P.bgCard).setOrigin(0);
-
-    // Ennemi
     const ecolor={'WOLF':P.wolf,'GHOST':P.ghost,'WITCH':P.witch,'KNIGHT':P.knight,'BIRD':0x3a3a4a,'PUPPET':0x6a4a3a}[this.enemyData.sprite]||P.wolf;
     this.enemySpr=this.add.rectangle(w*.7,h*.4,40,40,ecolor).setStrokeStyle(2,P.gold);
     this.add.text(w*.7,h*.4-35,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
-
-    // Héros
     this.heroSpr=this.add.rectangle(w*.25,h*.5,24,32,P.goldBright).setStrokeStyle(2,P.border);
     this.add.text(w*.25,h*.5-30,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
-
-    // Barres HP
     this.add.rectangle(20,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
     this.heroBar=this.add.rectangle(20,20,100,8,P.hp).setOrigin(0);
     this.add.rectangle(w-120,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
     this.enemyBar=this.add.rectangle(w-120,20,100,8,P.hpR).setOrigin(0);
-
-    // Log
     this.logText=this.add.text(w/2,h*.78,`Un ${this.enemyData.name} apparaît !`,{fontFamily:'Courier New',fontSize:'10px',color:P.textP,wordWrap:{width:w-40},align:'center'}).setOrigin(.5);
-
-    // Boutons actions
     this.buttons=[];
     this.makeActionBtn(w*.15,h-25,'Attaquer',P.textG,()=>this.attack());
     this.makeActionBtn(w*.38,h-25,'Fil',P.textG,()=>this.fil());
@@ -475,7 +416,7 @@ class BattleScene extends Phaser.Scene{
     G.set('currentHp',Math.max(0,this.hero.hp));
     if(died){this.scene.start('GameOver');return}
     if(victory){
-      const xp=this.enemyData.xp||[10,10];const gold=Phaser.Math.Between(this.enemyData.gold[0],this.enemyData.gold[1]);
+      const gold=Phaser.Math.Between(this.enemyData.gold[0],this.enemyData.gold[1]);
       G.addGold(gold);
       this.enemyData.items?.forEach(i=>{if(Math.random()<i.c)G.addItem(i.id);QSys.onCollect(i.id)});
       QSys.onKill(this.enemyData.name);
@@ -487,9 +428,6 @@ class BattleScene extends Phaser.Scene{
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// SCÈNE : GAME OVER
-// ═══════════════════════════════════════════════════════════
 class GameOverScene extends Phaser.Scene{
   constructor(){super('GameOver')}
   create(){
@@ -503,9 +441,6 @@ class GameOverScene extends Phaser.Scene{
   }
 }
 
-// ═══════════════════════════════════════════════════════════
-// LANCEMENT
-// ═══════════════════════════════════════════════════════════
 const config={
   type:Phaser.AUTO,width:480,height:270,parent:'game',
   backgroundColor:'#0a0a12',pixelArt:true,antialias:false,roundPixels:true,
