@@ -1,9 +1,18 @@
 export const P = {
-  bgDeep:0x0a0a12, bgNight:0x1a1a2e, bgCard:0x2a2a4e, bgHover:0x3a3a5e,
-  border:0x5a5a8e, gold:0xc0a060, goldBright:0xe0c080,
-  textP:'#e0e0f0', textS:'#a0a0c0', textM:'#606080', textG:'#c0a060', textD:'#c04a4a',
-  hp:0x4a8a4a, hpR:0x8a4a4a, focus:0x4a6a8a, corr:0x8a4a8a,
-  forest:0x2a4a2a, wolf:0x5a4a4a, ghost:0x6a7a9a, witch:0x6a4a7a, knight:0x7a7a8a
+  // Fond : noir bleuté profond
+  bgDeep:0x0a0a0f, bgNight:0x0a0a0f, bgCard:0x16161f, bgHover:0x26263a,
+  // Contours : noir pur, obligatoire
+  outline:0x000000, border:0x000000,
+  // Accents
+  gold:0xffd700, goldBright:0xffd700, // Or : Tisseur
+  red:0xff0033, // Rouge sang : corruption / ennemis
+  cyan:0x00e5ff, // Cyan : magie / Focus
+  // Texte
+  textP:'#f0f0f0', textS:'#b8b8c8', textM:'#606078', textG:'#ffd700', textD:'#ff0033',
+  // Barres et états
+  hp:0x4a8a4a, hpR:0xff0033, focus:0x00e5ff, corr:0x8a4a8a,
+  // Personnages : couleurs plates, ombre tranchée
+  forest:0x1f3a1f, wolf:0x4a3c3c, ghost:0xe8e8f0, witch:0x4a2a5a, knight:0x6a6a78
 };
 
 export const ENEMIES={
