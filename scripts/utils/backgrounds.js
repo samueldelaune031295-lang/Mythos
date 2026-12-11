@@ -18,7 +18,7 @@ export function drawOverworldBackdrop(scene, w, h) {
   // Nuages noirs, couche lointaine : lente
   const clouds = scene.add.graphics();
   clouds.fillStyle(0x000000, .85);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     const cx = i * w / 4;
     clouds.fillCircle(cx, h * .14, 16);
     clouds.fillCircle(cx + 18, h * .14 + 4, 12);
@@ -29,9 +29,9 @@ export function drawOverworldBackdrop(scene, w, h) {
   const ruins = scene.add.graphics();
   ruins.fillStyle(0x14141c, 1);
   ruins.lineStyle(3, OUTLINE, 1);
-  for (let i = 0; i < 8; i++) {
+  for (let i = 0; i < 9; i++) {
     const rx = i * w / 4 + 6;
-    const top = horizon - 28 - (i % 3) * 10;
+    const top = horizon - 28 - (i % 4) * 10;
     const pts = [{ x: rx, y: horizon }, { x: rx, y: top }, { x: rx + 10, y: top - 6 }, { x: rx + 18, y: top + 4 }, { x: rx + 26, y: horizon }];
     ruins.fillPoints(pts, true);
     ruins.strokePoints(pts, true);
