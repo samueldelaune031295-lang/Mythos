@@ -78,3 +78,18 @@ export function createManhwaBar(scene, x, y, w, h, color) {
   scene.tweens.add({ targets: fill, alpha: { from: 1, to: 0.7 }, duration: 500, yoyo: true, repeat: -1 });
   return fill;
 }
+
+
+// Speed lines : traits noirs qui traversent l'écran, dessinés dans un Graphics temporaire.
+export function spawnSpeedLines(scene, count = 12) {
+  const { width: w, height: h } = scene.scale;
+  const g = scene.add.graphics().setDepth(800);
+  for (let i = 0; i < count; i++) {
+    const x = Math.random() * w;
+    const y = Math.random() * h;
+    g.lineStyle(1 + Math.random() * 2, 0x000000, 1);
+    g.lineBetween(x, y, x + 60 + Math.random() * 120, y);
+  }
+  scene.tweens.add({ targets: g, alpha: 0, duration: 300, onComplete: () => g.destroy() });
+  return g;
+}

@@ -5,7 +5,7 @@ import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
-import { createSpeechBubble, createManhwaBar } from '../utils/webtoon.js';
+import { createSpeechBubble, createManhwaBar, spawnSpeedLines } from '../utils/webtoon.js';
 
 const SPRITE_KIND={'WOLF':'wolf','GHOST':'ghost','WITCH':'witch','KNIGHT':'knight','BIRD':'bird','PUPPET':'puppet'};
 
@@ -54,11 +54,28 @@ export class BattleScene extends Phaser.Scene{
     this.logBubble=createSpeechBubble(this,w/2,h*.78,m,s.x,s.y,w-40);
   }
 
+  // Camera punch : secousse brève, puis zoom 1.1 -> 1 en 100 ms.
+  punch(){
+    const cam=this.cameras.main;
+    cam.shake(150,0.01);
+    cam.zoomTo(1.1,50);
+    this.time.delayedCall(50,()=>cam.zoomTo(1,50));
+  }
+
+  // Impact frame : flash blanc de 50 ms, puis écran assombri qui s'efface.
+  impactFrame(){
+    const {width:w,height:h}=this.scale;
+    this.cameras.main.flash(50,255,255,255);
+    const dark=this.add.rectangle(0,0,w,h,0x000000,0.5).setOrigin(0).setScrollFactor(0).setDepth(900);
+    this.tweens.add({targets:dark,alpha:0,duration:200,onComplete:()=>dark.destroy()});
+  }
+
   attack(){
     this.busy=true;Audio.sfx('hit');
     const dmg=Math.max(1,this.hero.atk-this.enemyData.baseDefense+Phaser.Math.Between(-1,2));
     this.enemy.hp-=dmg;this.log(`Elian inflige ${dmg} dégâts !`);
     this.tweens.add({targets:this.enemySpr,x:this.enemySpr.x+8,duration:80,yoyo:true});
+    this.punch();spawnSpeedLines(this);
     this.updateBars();
     this.time.delayedCall(900,()=>this.check());
   }
@@ -69,6 +86,7 @@ export class BattleScene extends Phaser.Scene{
     this.enemy.hp-=dmg;G.set('corruption',(G.get('corruption')||0)+5);
     this.log(`Fil Doré : ${dmg} dégâts ! (+5 corruption)`);
     this.tweens.add({targets:this.enemySpr,alpha:.3,duration:100,yoyo:true,repeat:2});
+    this.punch();spawnSpeedLines(this,20);this.impactFrame();
     this.updateBars();
     this.time.delayedCall(900,()=>this.check());
   }
@@ -95,6 +113,7 @@ export class BattleScene extends Phaser.Scene{
     const dmg=Math.max(1,this.enemyData.baseAttack-this.hero.def+Phaser.Math.Between(-1,1));
     this.hero.hp-=dmg;this.log(`${this.enemyData.name} inflige ${dmg} dégâts !`,'enemy');
     this.tweens.add({targets:this.heroSpr,x:this.heroSpr.x-8,duration:80,yoyo:true});
+    this.punch();
     this.updateBars();
     this.time.delayedCall(900,()=>{
       if(this.hero.hp<=0){this.hero.hp=0;Audio.sfx('defeat');this.time.delayedCall(900,()=>this.end(false,true))}
