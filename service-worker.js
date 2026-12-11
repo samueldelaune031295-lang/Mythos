@@ -1,4 +1,4 @@
-const CACHE_NAME='mythos-v5';
+const CACHE_NAME='mythos-v6';
 const ASSETS=[
   './',
   './index.html',

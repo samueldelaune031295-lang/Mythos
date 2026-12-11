@@ -5,6 +5,7 @@ import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
+import { createSpeechBubble } from '../utils/webtoon.js';
 
 export class OverworldScene extends Phaser.Scene{
   constructor(){super('Overworld')}
@@ -60,15 +61,16 @@ export class OverworldScene extends Phaser.Scene{
         Audio.sfx('ui');
         QSys.onTalk(n.id);
         if(n.quest&&QSys.canStart(n.quest)){QSys.start(n.quest);Audio.sfx('quest')}
-        this.toast(`${n.name} : « Le Récit t'attend, Tisseur. »`);
+        this.toast(`${n.name} : « Le Récit t'attend, Tisseur. »`,n.x,n.y-20);
       });
     });
   }
 
-  toast(msg){
+  toast(msg,tx,ty){
     const {width:w,height:h}=this.scale;
-    const t=this.add.text(w/2,h-90,msg,{fontFamily:'Courier New',fontSize:'9px',color:P.textP,backgroundColor:'#0a0a12',padding:{x:8,y:4},wordWrap:{width:w-40},align:'center'}).setOrigin(.5).setDepth(1000);
-    this.tweens.add({targets:t,alpha:0,y:t.y-20,duration:1800,onComplete:()=>t.destroy()});
+    const b=createSpeechBubble(this,w/2,h-90,msg,tx??w/2,ty??h-40,w-60);
+    b.setDepth(1000);
+    this.tweens.add({targets:b,alpha:0,y:b.y-20,duration:1800,onComplete:()=>b.destroy()});
   }
 
   openInventory(){

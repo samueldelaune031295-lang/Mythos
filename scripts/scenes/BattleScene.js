@@ -5,6 +5,7 @@ import { QSys } from '../systems/questSystem.js';
 import { Inv } from '../systems/inventorySystem.js';
 import { Audio } from '../systems/audioManager.js';
 import { createCharacter } from '../utils/sprites.js';
+import { createSpeechBubble, createManhwaBar } from '../utils/webtoon.js';
 
 const SPRITE_KIND={'WOLF':'wolf','GHOST':'ghost','WITCH':'witch','KNIGHT':'knight','BIRD':'bird','PUPPET':'puppet'};
 
@@ -28,11 +29,9 @@ export class BattleScene extends Phaser.Scene{
     this.add.text(w*.7,h*.4-44,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
     this.heroSpr=createCharacter(this,'hero',w*.25,h*.5);
     this.add.text(w*.25,h*.5-46,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
-    this.add.rectangle(20,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
-    this.heroBar=this.add.rectangle(20,20,100,8,P.hp).setOrigin(0);
-    this.add.rectangle(w-120,20,100,8,P.bgDeep).setOrigin(0).setStrokeStyle(1,P.border);
-    this.enemyBar=this.add.rectangle(w-120,20,100,8,P.hpR).setOrigin(0);
-    this.logText=this.add.text(w/2,h*.78,`Un ${this.enemyData.name} apparaît !`,{fontFamily:'Courier New',fontSize:'10px',color:P.textP,wordWrap:{width:w-40},align:'center'}).setOrigin(.5);
+    this.heroBar=createManhwaBar(this,20,20,100,12,P.gold);
+    this.enemyBar=createManhwaBar(this,w-120,20,100,12,P.red);
+    this.log(`Un ${this.enemyData.name} apparaît !`,'enemy');
     this.buttons=[];
     this.makeActionBtn(w*.15,h-25,'Attaquer',P.textG,()=>this.attack());
     this.makeActionBtn(w*.38,h-25,'Fil',P.textG,()=>this.fil());
@@ -47,8 +46,13 @@ export class BattleScene extends Phaser.Scene{
     this.buttons.push(b);
   }
 
-  updateBars(){this.heroBar.width=Math.max(0,(this.hero.hp/this.hero.maxHp)*100);this.enemyBar.width=Math.max(0,(this.enemy.hp/this.enemy.maxHp)*100)}
-  log(m){this.logText.setText(m)}
+  updateBars(){this.heroBar.width=Math.max(0,(this.hero.hp/this.hero.maxHp)*96);this.enemyBar.width=Math.max(0,(this.enemy.hp/this.enemy.maxHp)*96)}
+  log(m,who='hero'){
+    const {width:w,height:h}=this.scale;
+    this.logBubble?.destroy();
+    const s=who==='enemy'?this.enemySpr:this.heroSpr;
+    this.logBubble=createSpeechBubble(this,w/2,h*.78,m,s.x,s.y,w-40);
+  }
 
   attack(){
     this.busy=true;Audio.sfx('hit');
@@ -89,7 +93,7 @@ export class BattleScene extends Phaser.Scene{
   enemyTurn(){
     this.turn='enemy';
     const dmg=Math.max(1,this.enemyData.baseAttack-this.hero.def+Phaser.Math.Between(-1,1));
-    this.hero.hp-=dmg;this.log(`${this.enemyData.name} inflige ${dmg} dégâts !`);
+    this.hero.hp-=dmg;this.log(`${this.enemyData.name} inflige ${dmg} dégâts !`,'enemy');
     this.tweens.add({targets:this.heroSpr,x:this.heroSpr.x-8,duration:80,yoyo:true});
     this.updateBars();
     this.time.delayedCall(900,()=>{
