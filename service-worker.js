@@ -1,4 +1,4 @@
-const CACHE_NAME='mythos-v10';
+const CACHE_NAME='mythos-v11';
 const ASSETS=[
   './',
   './index.html',
@@ -16,7 +16,8 @@ const ASSETS=[
   './scripts/scenes/SelectScene.js',
   './scripts/scenes/OverworldScene.js',
   './scripts/scenes/BattleScene.js',
-  './scripts/scenes/GameOverScene.js'
+  './scripts/scenes/GameOverScene.js',
+  'https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.esm.js'
 ];
 
 self.addEventListener('install',e=>{
