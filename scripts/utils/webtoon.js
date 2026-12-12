@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 
 // Contour noir obligatoire du style Webtoon.
 export const OUTLINE = 0x000000;

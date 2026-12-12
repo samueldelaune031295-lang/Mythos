@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { TitleScene } from './scenes/TitleScene.js';
 import { SelectScene } from './scenes/SelectScene.js';
 import { OverworldScene } from './scenes/OverworldScene.js';
@@ -12,7 +12,8 @@ const config={
   scene:[TitleScene,SelectScene,OverworldScene,BattleScene,GameOverScene]
 };
 
-new Phaser.Game(config);
+const game=new Phaser.Game(config);
+window.game=game;
 setTimeout(()=>document.getElementById('splash').classList.add('h'),800);
 
 if('serviceWorker' in navigator){

@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { P, ENEMIES, DUNGEONS } from '../data/constants.js';
 import { G } from '../systems/gameState.js';
 import { QSys } from '../systems/questSystem.js';

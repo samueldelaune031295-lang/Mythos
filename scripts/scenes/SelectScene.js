@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { P } from '../data/constants.js';
 import { G } from '../systems/gameState.js';
 import { QSys } from '../systems/questSystem.js';
@@ -17,15 +17,15 @@ export class SelectScene extends Phaser.Scene{
     this.add.rectangle(0,0,w,h,P.bgNight).setOrigin(0);
     this.add.text(w/2,20,'MYTHOS',{fontFamily:'Courier New',fontSize:'24px',color:P.textG,fontStyle:'bold'}).setOrigin(.5);
     this.add.text(w/2,50,'Choisis ta voie, Tisseur.',{fontFamily:'Courier New',fontSize:'11px',color:P.textS,fontStyle:'italic'}).setOrigin(.5);
-    const cw=145,ch=200,gap=12,sx=(w-(cw*3+gap*2))/2,cy=80;
+    const cw=145,ch=186,gap=12,sx=(w-(cw*3+gap*2))/2,cy=68;
     CLASSES.forEach((c,i)=>{
       const x=sx+i*(cw+gap);
       const card=this.add.rectangle(x,cy,cw,ch,P.bgCard).setOrigin(0).setStrokeStyle(2,P.border).setInteractive();
-      this.add.text(x+cw/2,cy+12,c.name,{fontFamily:'Courier New',fontSize:'16px',color:P.textP,fontStyle:'bold'}).setOrigin(.5,0);
-      this.add.text(x+cw/2,cy+34,c.sub,{fontFamily:'Courier New',fontSize:'8px',color:P.textS,fontStyle:'italic',wordWrap:{width:cw-16},align:'center'}).setOrigin(.5,0);
-      this.add.text(x+8,cy+58,c.desc,{fontFamily:'Courier New',fontSize:'8px',color:P.textP,wordWrap:{width:cw-16},lineSpacing:2});
-      this.add.text(x+8,cy+112,`PV ${c.stats.hp}  ATQ ${c.stats.atk}\nDEF ${c.stats.def}  FOC ${c.stats.focus}`,{fontFamily:'Courier New',fontSize:'8px',color:P.textS,lineSpacing:3});
-      this.add.text(x+8,cy+152,`« ${c.sig} »`,{fontFamily:'Courier New',fontSize:'8px',color:P.textG,fontStyle:'bold',wordWrap:{width:cw-16}});
+      this.add.text(x+cw/2,cy+10,c.name,{fontFamily:'Courier New',fontSize:'16px',color:P.textP,fontStyle:'bold'}).setOrigin(.5,0);
+      this.add.text(x+cw/2,cy+30,c.sub,{fontFamily:'Courier New',fontSize:'8px',color:P.textS,fontStyle:'italic',wordWrap:{width:cw-16},align:'center'}).setOrigin(.5,0);
+      this.add.text(x+8,cy+52,c.desc,{fontFamily:'Courier New',fontSize:'8px',color:P.textP,wordWrap:{width:cw-16},lineSpacing:2});
+      this.add.text(x+8,cy+100,`PV ${c.stats.hp}  ATQ ${c.stats.atk}\nDEF ${c.stats.def}  FOC ${c.stats.focus}`,{fontFamily:'Courier New',fontSize:'8px',color:P.textS,lineSpacing:3});
+      this.add.text(x+8,cy+136,`« ${c.sig} »`,{fontFamily:'Courier New',fontSize:'8px',color:P.textG,fontStyle:'bold',wordWrap:{width:cw-16}});
       card.on('pointerover',()=>{card.setFillStyle(P.bgHover);card.setStrokeStyle(2,P.gold)});
       card.on('pointerout',()=>{card.setFillStyle(P.bgCard);card.setStrokeStyle(2,P.border)});
       card.on('pointerdown',()=>{

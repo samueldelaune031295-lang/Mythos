@@ -1,4 +1,4 @@
-const CACHE_NAME='mythos-v11';
+const CACHE_NAME='mythos-v14';
 const ASSETS=[
   './',
   './index.html',
@@ -20,8 +20,14 @@ const ASSETS=[
   'https://cdn.jsdelivr.net/npm/phaser@3.70.0/dist/phaser.esm.js'
 ];
 
+// Chaque fichier est mis en cache séparément : un CDN indisponible ne bloque pas
+// l'installation (sinon l'ancien cache, avec les anciens scripts, resterait actif).
 self.addEventListener('install',e=>{
-  e.waitUntil(caches.open(CACHE_NAME).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()));
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c=>Promise.allSettled(ASSETS.map(url=>c.add(url).catch(()=>null))))
+      .then(()=>self.skipWaiting())
+  );
 });
 
 self.addEventListener('activate',e=>{

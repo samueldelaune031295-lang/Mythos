@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { P } from '../data/constants.js';
 import { OUTLINE } from './webtoon.js';
 

@@ -1,4 +1,4 @@
-import Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import { P, DUNGEONS, ITEMS, QUESTS } from '../data/constants.js';
 import { G } from '../systems/gameState.js';
 import { QSys } from '../systems/questSystem.js';
@@ -25,19 +25,19 @@ export class OverworldScene extends Phaser.Scene{
     const zoneBtn=this.add.rectangle(w-50,h*.5,50,50,bossOk?P.forest:P.bgCard).setStrokeStyle(2,bossOk?P.gold:P.border).setInteractive();
     this.add.text(w-50,h*.5+35,bossOk?'Passage':'Verrouillé',{fontFamily:'Courier New',fontSize:'8px',color:bossOk?P.textG:P.textM}).setOrigin(.5);
     zoneBtn.on('pointerdown',()=>{Audio.sfx('ui');if(bossOk){G.set('currentDungeon',nextDungeon);QSys.onVisit(nextDungeon);this.scene.restart()}});
-    this.makeBtn(w*.5-60,h-60,'Explorer',()=>{Audio.sfx('ui');this.scene.start('Battle',{dungeonId:G.get('currentDungeon')})});
-    this.makeBtn(w*.5+60,h-60,'🎒',()=>{Audio.sfx('ui');this.openInventory()});
-    this.makeBtn(w-30,25,'📜',()=>{Audio.sfx('ui');this.openQuests()});
-    this.makeBtn(w-70,25,'☰',()=>{Audio.sfx('ui');this.openMenu()});
+    this.makeBtn(w*.5-60,h-30,'Explorer',()=>{Audio.sfx('ui');this.scene.start('Battle',{dungeonId:G.get('currentDungeon')})},60,38,11);
+    this.makeBtn(w*.5+60,h-30,'Sac',()=>{Audio.sfx('ui');this.openInventory()});
+    this.makeBtn(w-30,20,'Récits',()=>{Audio.sfx('ui');this.openQuests()},56,24,8);
+    this.makeBtn(w-30,52,'Menu',()=>{Audio.sfx('ui');this.openMenu()},56,24,8);
     const stats=G.get('playerStats');
     this.add.text(15,h-15,`PV ${G.get('currentHp')}/${stats.hp}  Or ${G.get('gold')}`,{fontFamily:'Courier New',fontSize:'9px',color:P.textS}).setOrigin(0,1);
     this.spawnNPCs(dungeon);
     spawnEmbers(this);
   }
 
-  makeBtn(x,y,label,cb){
-    const btn=this.add.rectangle(x,y,60,38,P.bgCard).setStrokeStyle(1,P.gold).setInteractive();
-    this.add.text(x,y,label,{fontFamily:'Courier New',fontSize:'12px',color:P.textG}).setOrigin(.5);
+  makeBtn(x,y,label,cb,bw=60,bh=38,fs=12){
+    const btn=this.add.rectangle(x,y,bw,bh,P.bgCard).setStrokeStyle(1,P.gold).setInteractive();
+    this.add.text(x,y,label,{fontFamily:'Courier New',fontSize:fs+'px',color:P.textG}).setOrigin(.5);
     btn.on('pointerdown',cb);
     return btn;
   }
@@ -45,13 +45,13 @@ export class OverworldScene extends Phaser.Scene{
   spawnNPCs(dungeon){
     const npcs={
       'village-des-contes':[
-        {id:'veilleur',name:'Veilleur',x:100,y:200,kind:'npc',color:P.forest,quest:null},
-        {id:'conteuse',name:'Conteuse',x:200,y:220,kind:'npc',color:0x8a6a4a,quest:'S1'},
-        {id:'pantin',name:'Pantin',x:300,y:200,kind:'puppet',quest:'S2'}
+        {id:'veilleur',name:'Veilleur',x:100,y:168,kind:'npc',color:P.forest,quest:null},
+        {id:'conteuse',name:'Conteuse',x:200,y:180,kind:'npc',color:0x8a6a4a,quest:'S1'},
+        {id:'pantin',name:'Pantin',x:300,y:168,kind:'puppet',quest:'S2'}
       ],
       'foret-des-murmures':[
-        {id:'sorciere',name:'Sorcière',x:150,y:210,kind:'witch',quest:'S6'},
-        {id:'fantome',name:'Fantôme',x:320,y:220,kind:'ghost',quest:'S7'}
+        {id:'sorciere',name:'Sorcière',x:150,y:172,kind:'witch',quest:'S6'},
+        {id:'fantome',name:'Fantôme',x:320,y:184,kind:'ghost',quest:'S7'}
       ]
     }[G.get('currentDungeon')]||[];
     npcs.forEach(n=>{
