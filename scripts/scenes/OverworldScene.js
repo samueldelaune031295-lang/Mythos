@@ -13,13 +13,11 @@ export class OverworldScene extends Phaser.Scene{
   create(){
     const {width:w,height:h}=this.scale;
     const dungeon=DUNGEONS[G.get('currentDungeon')];
-    drawOverworldBackdrop(this,w,h);
-    for(let i=0;i<3;i++){const x=60+i*110;this.add.rectangle(x,h*.5,50,45,P.bgNight).setStrokeStyle(1,P.border);this.add.triangle(x,h*.5-25,0,25,25,0,50,25,P.border)}
-    for(let i=0;i<4;i++){const x=40+i*130;this.add.circle(x,h*.35,12,P.forest);this.add.rectangle(x-2,h*.35+10,4,12,0x5a3a2a)}
-    const hero=createCharacter(this,'hero',w/2,h*.7,undefined,.6);
-    this.tweens.add({targets:hero,y:hero.y-3,duration:700,yoyo:true,repeat:-1,ease:'Sine.inOut'});
-    this.add.text(w/2,15,dungeon.name,{fontFamily:'Courier New',fontSize:'14px',color:P.textG,fontStyle:'bold'}).setOrigin(.5,0);
-    this.add.text(w/2,32,dungeon.subtitle,{fontFamily:'Courier New',fontSize:'8px',color:P.textM,fontStyle:'italic'}).setOrigin(.5,0);
+    drawOverworldBackdrop(this,w,h,G.get('currentDungeon'));
+    const hero=createCharacter(this,'hero',w/2,h*.70,undefined,.62);
+    this.tweens.add({targets:hero,y:hero.y-2,duration:1600,yoyo:true,repeat:-1,ease:'Sine.inOut'});
+    this.add.text(w/2,15,dungeon.name,{fontFamily:'Georgia, serif',fontSize:'14px',color:P.textG,fontStyle:'bold'}).setOrigin(.5,0);
+    this.add.text(w/2,32,dungeon.subtitle,{fontFamily:'Georgia, serif',fontSize:'8px',color:P.textM,fontStyle:'italic'}).setOrigin(.5,0);
     const bossOk=G.bossDefeated(dungeon.bossId);
     const nextDungeon=G.get('currentDungeon')==='village-des-contes'?'foret-des-murmures':'village-des-contes';
     const zoneBtn=this.add.rectangle(w-50,h*.5,50,50,bossOk?P.forest:P.bgCard).setStrokeStyle(2,bossOk?P.gold:P.border).setInteractive();
@@ -35,9 +33,13 @@ export class OverworldScene extends Phaser.Scene{
     spawnEmbers(this);
   }
 
-  makeBtn(x,y,label,cb,bw=60,bh=38,fs=12){
-    const btn=this.add.rectangle(x,y,bw,bh,P.bgCard).setStrokeStyle(1,P.gold).setInteractive();
-    this.add.text(x,y,label,{fontFamily:'Courier New',fontSize:fs+'px',color:P.textG}).setOrigin(.5);
+  makeBtn(x,y,label,cb,bw=60,bh=38,fs=11){
+    const g=this.add.graphics();
+    g.fillStyle(0x101018,1);g.fillRoundedRect(x-bw/2,y-bh/2,bw,bh,8);
+    g.lineStyle(1.6,P.gold,.9);g.strokeRoundedRect(x-bw/2,y-bh/2,bw,bh,8);
+    g.lineStyle(1,0xffffff,.06);g.strokeRoundedRect(x-bw/2+2,y-bh/2+2,bw-4,bh-4,7);
+    this.add.text(x,y,label,{fontFamily:'Georgia, serif',fontSize:fs+'px',color:P.textG}).setOrigin(.5);
+    const btn=this.add.rectangle(x,y,bw,bh,0xffffff,0).setInteractive();
     btn.on('pointerdown',cb);
     return btn;
   }
@@ -55,14 +57,14 @@ export class OverworldScene extends Phaser.Scene{
       ]
     }[G.get('currentDungeon')]||[];
     npcs.forEach(n=>{
-      const s=createCharacter(this,n.kind,n.x,n.y,n.color,.6).setInteractive(new Phaser.Geom.Rectangle(-10,-18,20,36),Phaser.Geom.Rectangle.Contains);
-      this.add.text(n.x,n.y-18,n.name,{fontFamily:'Courier New',fontSize:'7px',color:P.textS}).setOrigin(.5);
-      if(n.quest&&QSys.canStart(n.quest)){const m=this.add.text(n.x+10,n.y-14,'!',{fontFamily:'Courier New',fontSize:'10px',color:P.textG,fontStyle:'bold'}).setOrigin(.5);this.tweens.add({targets:m,y:m.y-2,duration:600,yoyo:true,repeat:-1})}
+      const s=createCharacter(this,n.kind,n.x,n.y,n.color,.62).setInteractive(new Phaser.Geom.Rectangle(26,24,60,118),Phaser.Geom.Rectangle.Contains);
+      this.add.text(n.x,n.y-106,n.name,{fontFamily:'Georgia, serif',fontSize:'8px',color:P.textS}).setOrigin(.5);
+      if(n.quest&&QSys.canStart(n.quest)){const m=this.add.text(n.x+18,n.y-90,'!',{fontFamily:'Georgia, serif',fontSize:'11px',color:P.textG,fontStyle:'bold'}).setOrigin(.5);this.tweens.add({targets:m,y:m.y-2,duration:600,yoyo:true,repeat:-1})}
       s.on('pointerdown',()=>{
         Audio.sfx('ui');
         QSys.onTalk(n.id);
         if(n.quest&&QSys.canStart(n.quest)){QSys.start(n.quest);Audio.sfx('quest')}
-        this.toast(`${n.name} : « Le Récit t'attend, Tisseur. »`,n.x,n.y-20);
+        this.toast(`${n.name} : « Le Récit t'attend, Tisseur. »`,n.x,n.y-96);
       });
     });
   }

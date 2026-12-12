@@ -25,12 +25,12 @@ export class BattleScene extends Phaser.Scene{
     this.hero={hp:G.get('currentHp'),maxHp:s.hp,atk:s.atk,def:s.def};
     this.turn='hero';this.busy=false;
     drawArena(this,w,h,isBoss);
-    this.enemySpr=createCharacter(this,SPRITE_KIND[this.enemyData.sprite]||'wolf',w*.7,h*.4);
-    this.add.text(w*.7,h*.4-44,this.enemyData.name,{fontFamily:'Courier New',fontSize:'9px',color:P.textG}).setOrigin(.5);
-    this.heroSpr=createCharacter(this,'hero',w*.25,h*.5);
-    this.add.text(w*.25,h*.5-46,G.get('playerName'),{fontFamily:'Courier New',fontSize:'9px',color:P.textP}).setOrigin(.5);
-    this.heroBar=createManhwaBar(this,20,20,100,12,P.gold);
-    this.enemyBar=createManhwaBar(this,w-120,20,100,12,P.red);
+    this.enemySpr=createCharacter(this,SPRITE_KIND[this.enemyData.sprite]||'wolf',w*.74,h*.60,undefined,.66);
+    this.add.text(w*.74,h*.60-112,this.enemyData.name,{fontFamily:'Georgia, serif',fontSize:'9px',color:P.textG}).setOrigin(.5);
+    this.heroSpr=createCharacter(this,'hero',w*.27,h*.66,undefined,.70);
+    this.add.text(w*.27,h*.66-120,G.get('playerName'),{fontFamily:'Georgia, serif',fontSize:'9px',color:P.textP}).setOrigin(.5);
+    this.heroBar=createManhwaBar(this,20,18,100,11,P.gold);
+    this.enemyBar=createManhwaBar(this,w-120,18,100,11,P.red);
     this.log(`Un ${this.enemyData.name} apparaît !`,'enemy');
     this.buttons=[];
     this.makeActionBtn(w*.15,h-25,'Attaquer',P.textG,()=>this.attack());
@@ -40,8 +40,11 @@ export class BattleScene extends Phaser.Scene{
   }
 
   makeActionBtn(x,y,label,color,cb){
-    const b=this.add.rectangle(x,y,80,28,P.bgCard).setStrokeStyle(1,P.gold).setInteractive();
-    this.add.text(x,y,label,{fontFamily:'Courier New',fontSize:'9px',color}).setOrigin(.5);
+    const g=this.add.graphics();
+    g.fillStyle(0x101018,1);g.fillRoundedRect(x-40,y-15,80,30,8);
+    g.lineStyle(1.6,P.gold,.85);g.strokeRoundedRect(x-40,y-15,80,30,8);
+    this.add.text(x,y,label,{fontFamily:'Georgia, serif',fontSize:'10px',color}).setOrigin(.5);
+    const b=this.add.rectangle(x,y,80,30,0xffffff,0).setInteractive();
     b.on('pointerdown',()=>{if(!this.busy&&this.turn==='hero')cb()});
     this.buttons.push(b);
   }

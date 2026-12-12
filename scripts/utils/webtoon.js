@@ -59,14 +59,20 @@ export function createSpeechBubble(scene, x, y, msg, tailX, tailY, maxWidth = 20
   const side = dy >= 0 ? 1 : -1;
   const base = side * (bh / 2 - 2);
   const tail = [{ x: -6, y: base }, { x: 6, y: base }, { x: dx, y: dy }];
-  g.fillStyle(0xf0f0f0, 1);
+  // Ombre portée, papier crème, bordure noire, liseré intérieur
+  const sh = scene.add.graphics();
+  sh.fillStyle(0x000000, 0.35);
+  sh.fillRoundedRect(-bw / 2 + 4, -bh / 2 + 5, bw, bh, 9);
+  g.fillStyle(0xf6f2e6, 1);
   g.lineStyle(3, OUTLINE, 1);
   g.fillPoints(tail, true);
   g.strokePoints(tail, true);
   g.fillRoundedRect(-bw / 2, -bh / 2, bw, bh, 8);
   g.lineStyle(3, OUTLINE, 1);
   g.strokeRoundedRect(-bw / 2, -bh / 2, bw, bh, 8);
-  return scene.add.container(x, y, [g, text]);
+  g.lineStyle(1, 0xffffff, 0.6);
+  g.strokeRoundedRect(-bw / 2 + 3, -bh / 2 + 3, bw - 6, bh - 6, 6);
+  return scene.add.container(x, y, [sh, g, text]);
 }
 
 // Barre de vie style manhwa : fond noir, bordure blanche épaisse, remplissage qui pulse.

@@ -7,7 +7,7 @@ import { GameOverScene } from './scenes/GameOverScene.js';
 
 const config={
   type:Phaser.AUTO,width:480,height:270,parent:'game',
-  backgroundColor:'#0a0a12',pixelArt:true,antialias:false,roundPixels:true,
+  backgroundColor:'#05050b',pixelArt:false,antialias:true,roundPixels:false,
   scale:{mode:Phaser.Scale.FIT,autoCenter:Phaser.Scale.CENTER_BOTH,max:{width:960,height:540}},
   scene:[TitleScene,SelectScene,OverworldScene,BattleScene,GameOverScene]
 };
